@@ -50,7 +50,7 @@ The tests start a real Postgres and use it the way the app does. They include 20
 2. Put the project's URL and publishable key in `.env`, and your web address in `EXPO_PUBLIC_SITE`.
 3. For Google login, add a Google client in Supabase under Authentication, and allow `https://your-site/signed-in` and `pakka://signed-in` as redirect addresses. To make Google show your site's address instead of Supabase's, put the client's ID in `EXPO_PUBLIC_GOOGLE_CLIENT_ID` and add `https://your-site/signed-in` to that client's redirect addresses too. Everything else works without this step.
 4. Web: import this repository in Vercel and add the same three settings.
-5. Android: `npx eas-cli build -p android --profile preview` gives an APK to install. It needs a free Expo account and the same three settings there. Until the site also serves `/.well-known/assetlinks.json` with that build's fingerprint, Android opens shared links in the browser, where they work the same.
+5. Android: `npx eas-cli build -p android --profile preview` gives an APK to install. It needs a free Expo account. The settings it uses are in `eas.json`, so put your own there, and your own Expo project in `app.config.ts`. Until the site also serves `/.well-known/assetlinks.json` with that build's fingerprint, Android opens shared links in the browser, where they work the same.
 
 ## Choices worth knowing
 
