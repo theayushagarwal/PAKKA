@@ -4,6 +4,8 @@ Sign-up lists for groups. One person makes a list and shares its link. Everyone 
 
 "Pakka" is what you say in Hindi when something is confirmed.
 
+**Live site:** https://pakka-lists.vercel.app
+
 Built for CSI-VIT Round 2, App Development, Task 1. It is one Expo (React Native) app that runs on Android, iPhone and the web, so a shared link still works for someone who has not installed it.
 
 ## What it does
