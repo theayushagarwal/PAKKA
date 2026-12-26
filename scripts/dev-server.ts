@@ -5,7 +5,7 @@ import { startPostgres } from './pg.ts'
 
 if (existsSync('.localdb')) rmSync('.localdb', { recursive: true, force: true })
 const { pg, sql } = await startPostgres('.localdb', 5436, 10)
-const allowed = new Set(['create_list', 'get_list', 'my_lists', 'join_list', 'rename_me', 'leave_list', 'remove_entry', 'update_list', 'delete_list'])
+const allowed = new Set(['create_list', 'get_list', 'my_lists', 'join_list', 'rename_me', 'leave_list', 'remove_entry', 'update_list', 'delete_list', 'link_phone'])
 
 createServer(async (req, res) => {
   const reply = (status: number, body: unknown) => {

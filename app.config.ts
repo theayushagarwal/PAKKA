@@ -20,7 +20,7 @@ const config: ExpoConfig = {
     ...(host && { intentFilters: [{ action: 'VIEW', autoVerify: true, data: [{ scheme: 'https', host, pathPrefix: '/l/' }], category: ['BROWSABLE', 'DEFAULT'] }] }),
   },
   web: { favicon: './assets/favicon.png', output: 'single', bundler: 'metro' },
-  plugins: ['expo-router', 'expo-status-bar', 'expo-sharing', 'expo-font', 'expo-secure-store'],
+  plugins: ['expo-router', 'expo-status-bar', 'expo-sharing', 'expo-font', 'expo-secure-store', 'expo-web-browser'],
   experiments: { typedRoutes: false },
 }
 export default config

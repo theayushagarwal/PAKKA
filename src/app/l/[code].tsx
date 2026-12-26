@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { AccessibilityInfo, ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, Confirm, Problem, Stamp, Txt } from '../../components/ui'
+import { logIn, useAccount } from '../../lib/account'
 import { api, says, type Entry, type List } from '../../lib/api'
 import { useList } from '../../lib/live'
 import { copy, inviteText, linkTo, listText, shareCsv, sharePdf, whatsapp } from '../../lib/share'
@@ -32,10 +33,11 @@ function rowsOf(l: List, joinOnTop: boolean): Row[] {
 
 export default function ListScreen() {
   const { code } = useLocalSearchParams<{ code: string }>()
-  return <Sheet key={code} code={code} /> // another list starts afresh
+  const email = useAccount()
+  return <Sheet key={`${code} ${email ?? ''}`} code={code} loggedIn={!!email} /> // another list or another person starts afresh
 }
 
-function Sheet({ code }: { code: string }) {
+function Sheet({ code, loggedIn }: { code: string; loggedIn: boolean }) {
   const sheet = useRef<FlatList<Row>>(null)
   const edge = useSafeAreaInsets()
   const { list, problem, refresh, run } = useList(code)
@@ -88,6 +90,12 @@ function Sheet({ code }: { code: string }) {
     if (r.kind === 'waitlist') return <View style={s.divider}><Txt accessibilityRole="header" style={{ fontFamily: font.medium, color: c.wait }}>Waitlist</Txt></View>
     if (r.kind === 'more') return <View style={s.row}><Txt style={{ color: c.soft }}>and {r.count} more {r.count === 1 ? 'place' : 'places'}</Txt></View>
     if (r.kind === 'blank') return <View accessible accessibilityLabel={`Place ${r.no} is free`} style={s.row}><Txt style={[s.no, { color: c.soft }]}>{r.no}.</Txt></View>
+    if (r.kind === 'join' && list!.loginOnly && !loggedIn) return (
+      <View style={[s.row, s.mine, { flexWrap: 'wrap' }]}>
+        <Txt style={{ flex: 1, minWidth: 170 }}>The organiser asks you to log in before you add your name.</Txt>
+        <Button label="Log in with Google" busy={busy === 'login'} onPress={() => act('login', () => logIn(`/l/${code}`))} />
+      </View>
+    )
     if (r.kind === 'join') return input(r.no, r.wait ? 'Wait' : 'Join', join, 'join')
     const e = r.entry
     if (e.mine && editing && !long) return input(r.no, 'Save', rename, 'rename')
@@ -157,7 +165,7 @@ function Sheet({ code }: { code: string }) {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <Stack.Screen options={{ title: '' }} />
       <FlatList ref={sheet} data={rowsOf(list, joinOnTop.current)} keyExtractor={(r) => r.key} renderItem={line} ListHeaderComponent={top} ListFooterComponent={bottom}
-        extraData={[name, editing, managing, busy, error]} keyboardShouldPersistTaps="handled" initialNumToRender={30}
+        extraData={[name, editing, managing, busy, error, loggedIn, list.loginOnly]} keyboardShouldPersistTaps="handled" initialNumToRender={30}
         contentContainerStyle={{ padding: 20, paddingBottom: edge.bottom + 40, width: '100%', maxWidth: 560, alignSelf: 'center' }} />
     </KeyboardAvoidingView>
   )

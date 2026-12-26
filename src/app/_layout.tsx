@@ -18,6 +18,8 @@ export default function Layout() {
       }}>
         <Stack.Screen name="index" options={{ headerShown: false, title: 'Pakka' }} />
         <Stack.Screen name="new" options={{ title: 'New list' }} />
+        <Stack.Screen name="signed-in" options={{ headerShown: false, title: 'Pakka' }} />
+        <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
         <Stack.Screen name="edit/[code]" options={{ title: 'Edit list' }} />
         <Stack.Screen name="l/[code]" options={{ title: '' }} />
       </Stack>

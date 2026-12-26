@@ -30,7 +30,7 @@ export default function EditList() {
         <View style={{ gap: 10 }}>
           <Txt>{list.closed ? 'This list is closed. Nobody new can join.' : 'Close the list to stop new names. People can still leave.'}</Txt>
           <Button kind="quiet" busy={busy} label={list.closed ? 'Open the list again' : 'Close the list'}
-            onPress={() => act(() => api.update(code, { title: list.title, note: list.note, slots: list.slots, closed: !list.closed }), back)} />
+            onPress={() => act(() => api.update(code, { title: list.title, note: list.note, slots: list.slots, loginOnly: list.loginOnly, closed: !list.closed }), back)} />
         </View>
         <Confirm ask="Delete the list" question="This deletes the list and every name on it. It cannot be undone." yes="Delete" busy={busy}
           onYes={() => act(() => api.drop(code), () => router.dismissTo('/'))} />

@@ -12,6 +12,9 @@ export async function startPostgres(databaseDir: string, port: number, max = 40)
     create role anon nologin; create role authenticated nologin;
     grant usage on schema public to anon, authenticated;
     alter default privileges in schema public grant all on tables to anon, authenticated;
+    create schema auth; grant usage on schema auth to anon, authenticated;
+    create function auth.uid() returns uuid language sql stable as
+      'select (nullif(current_setting(''request.jwt.claims'', true), '''')::json ->> ''sub'')::uuid';
     create schema realtime;
     create table realtime.sent (topic text, event text, payload jsonb, private boolean);
     create function realtime.send(payload jsonb, event text, topic text, private boolean) returns void

@@ -48,16 +48,17 @@ The tests start a real Postgres and use it the way the app does. They include 20
 
 1. Make a Supabase project. Open its SQL Editor, paste in `db/schema.sql` and run it.
 2. Put the project's URL and publishable key in `.env`, and your web address in `EXPO_PUBLIC_SITE`.
-3. Web: import this repository in Vercel and add the same three settings.
-4. Android: `npx eas-cli build -p android --profile preview` gives an APK to install. It needs a free Expo account and the same three settings there. Until the site also serves `/.well-known/assetlinks.json` with that build's fingerprint, Android opens shared links in the browser, where they work the same.
+3. For Google login, add a Google client in Supabase under Authentication, and allow `https://your-site/signed-in` and `pakka://signed-in` as redirect addresses. Everything else works without this step.
+4. Web: import this repository in Vercel and add the same three settings.
+5. Android: `npx eas-cli build -p android --profile preview` gives an APK to install. It needs a free Expo account and the same three settings there. Until the site also serves `/.well-known/assetlinks.json` with that build's fingerprint, Android opens shared links in the browser, where they work the same.
 
 ## Choices worth knowing
 
-- **No login.** Asking a whole WhatsApp group to make accounts would stop people joining. Each phone makes a random 256-bit key on first launch and keeps it in secure storage (browser storage on the web). The database stores only a hash of it.
-- **What that costs.** A new phone is a new person, and so is a reinstall on Android, so an organiser who loses their phone loses control of their lists. One person with two devices can also add two different names. Fixing either one properly needs a login.
-- **Someone with the link can spam the list.** Nothing stops a script from making new keys and adding fake names. The organiser can close the list and remove names, but only one at a time. A limit per network would block a whole hostel on one Wi-Fi, so a proper fix is a login or a captcha.
+- **Login is optional.** Asking a whole WhatsApp group to make accounts would stop people joining, so normally you just type a name. Each phone makes a random 256-bit key on first launch and keeps it in secure storage (browser storage on the web). The database stores only a hash of it.
+- **What a Google login adds.** Your lists and entries move to your account, so they survive a new phone. Without it, a new phone is a new person, and an organiser who loses their phone loses control of their lists.
+- **Fake names.** Without a login, someone with the link could use a script, or a second phone, to add extra names. For lists where that matters, the organiser can switch on "Only people with a Google login can join". The database checks this, not just the app. It does not stop someone who has several Google accounts.
 - **Anyone with the link can read the names,** the same as a WhatsApp list.
-- **The app cannot touch the tables.** Its public key can only call nine database functions, and each one checks who is asking.
+- **The app cannot touch the tables.** Its public key can only call ten database functions, and each one checks who is asking.
 - **Making the list shorter** is refused if it would take a place away from someone who already has one.
 
 ## Where things are

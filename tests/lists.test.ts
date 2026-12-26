@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -26,6 +26,14 @@ async function call<T = List>(fn: string, ...args: unknown[]): Promise<T> {
     await tx`set local role anon`
     const marks = args.map((_, i) => `$${i + 1}`).join(',')
     return (await tx.unsafe(`select ${fn}(${marks}) as r`, args as postgres.ParameterOrJSON<never>[]))[0].r
+  }) as Promise<T>
+}
+/** The same, but logged in, with the login details Supabase passes to the database. */
+async function as<T = List>(account: string, fn: string, args: unknown[], provider = 'google'): Promise<T> {
+  return db.sql.begin(async (tx) => {
+    await tx`set local role authenticated`
+    await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: account, app_metadata: { provider } })}, true)`
+    return (await tx.unsafe(`select ${fn}(${args.map((_, i) => `$${i + 1}`).join(',')}) as r`, args as postgres.ParameterOrJSON<never>[]))[0].r
   }) as Promise<T>
 }
 const code = (p: Promise<unknown>) => p.then(() => 'ok', (e) => e.hint ?? e.code)
@@ -182,6 +190,51 @@ test('no private function can be called, and signed-in roles get no table access
   expect([...open]).toEqual([])
   const tables = await db.sql`select 1 from unnest(array['anon','authenticated']) r, unnest(array['lists','entries']) t, unnest(array['select','insert','update','delete','truncate']) p where has_table_privilege(r, t, p)`
   expect([...tables]).toEqual([])
+})
+
+test('a login-only list takes Google accounts and nobody else', async () => {
+  const owner = phone(), l = await call('create_list', owner, 'Trip', '', 5, true)
+  expect(await code(call('join_list', phone(), l.code, 'No login'))).toBe('login')
+  expect(await code(as(randomUUID(), 'join_list', [phone(), l.code, 'Made-up email'], 'email'))).toBe('login')
+  const me = randomUUID()
+  await Promise.all(Array.from({ length: 10 }, () => as(me, 'join_list', [phone(), l.code, 'Asha'])))
+  expect(names(await call('get_list', owner, l.code), 'confirmed')).toEqual(['Asha'])
+  // The previous version of the app does not send the setting. That must not switch it off.
+  await call('update_list', owner, l.code, 'Trip', '', 5, false)
+  expect(await code(call('join_list', phone(), l.code, 'No login'))).toBe('login')
+  await call('update_list', owner, l.code, 'Trip', '', 5, false, false)
+  expect(await code(call('join_list', phone(), l.code, 'No login'))).toBe('ok')
+})
+
+test('logging in brings my lists to a new phone', async () => {
+  const old = phone(), next = phone(), me = randomUUID(), mine = await call('create_list', old, 'Mine', '', 2), theirs = await make(3)
+  await call('join_list', old, theirs.code, 'Me')
+  expect(await code(call('link_phone', old))).toBe('login')
+  await as(me, 'link_phone', [old]); await as(me, 'link_phone', [old])
+  const all = await as<{ code: string; owner: boolean; mine: string | null }[]>(me, 'my_lists', [next])
+  expect(all.map((x) => [x.code, x.owner, x.mine]).sort()).toEqual([[mine.code, true, null], [theirs.code, false, 'confirmed']].sort())
+  expect(await as(me, 'update_list', [next, mine.code, 'Renamed', '', 2, false])).toMatchObject({ title: 'Renamed', owner: true })
+  expect(await code(as(randomUUID(), 'delete_list', [next, mine.code]))).toBe('not_owner')
+  expect(await code(call('delete_list', old, mine.code))).toBe('not_owner') // after logging out, the phone alone is not enough
+})
+
+test('someone on a list by phone and by account keeps the earlier place only', async () => {
+  const l = await make(2), key = phone(), me = randomUUID()
+  await call('join_list', key, l.code, 'Me'); await as(me, 'join_list', [phone(), l.code, 'Me again']); await call('join_list', phone(), l.code, 'Next')
+  await as(me, 'link_phone', [key])
+  const now = await as(me, 'get_list', [phone(), l.code])
+  expect(names(now, 'confirmed')).toEqual(['Me', 'Next'])
+  expect(now.entries.find((e) => e.mine)?.name).toBe('Me')
+})
+
+test('logging in while others join and leave never overfills', async () => {
+  const l = await make(10), keys = Array.from({ length: 40 }, phone)
+  await Promise.all(keys.map(async (k, i) => {
+    await call('join_list', k, l.code, 'P' + i)
+    if (i % 2) await as(randomUUID(), 'link_phone', [k]); else if (i % 4) await call('leave_list', k, l.code)
+  }))
+  const now = await call('get_list', l.owner, l.code)
+  expect(now.entries).toHaveLength(30); expect(names(now, 'confirmed')).toHaveLength(10)
 })
 
 test('a change that moves 100 people sends one message, not 100', async () => {

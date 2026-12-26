@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, Field, Problem, Txt } from '../components/ui'
+import { logIn, logOut, useAccount } from '../lib/account'
 import { api, says, type Summary } from '../lib/api'
 import { codeFrom } from '../lib/export'
 import { c, font } from '../lib/theme'
@@ -11,10 +12,11 @@ export default function Home() {
   const edge = useSafeAreaInsets()
   const [lists, setLists] = useState<Summary[] | null>(null)
   const [error, setError] = useState('')
+  const email = useAccount()
   const [link, setLink] = useState('')
   const [badLink, setBadLink] = useState(false)
 
-  const load = useCallback(() => { api.mine().then((l) => { setLists(l); setError('') }, (e) => setError(says(e))) }, [])
+  const load = useCallback(() => { api.mine().then((l) => { setLists(l); setError('') }, (e) => setError(says(e))) }, [email])
   useFocusEffect(load)
 
   function open() {
@@ -52,6 +54,16 @@ export default function Home() {
         <Field label="Got a link?" value={link} onChangeText={(t) => { setLink(t); setBadLink(false) }} autoCapitalize="none" autoCorrect={false} placeholder="Paste it here" onSubmitEditing={open} returnKeyType="go" />
         {badLink && <Problem>That is not a Pakka link. Copy the whole link from the message.</Problem>}
         <Button kind="quiet" label="Open list" disabled={!link.trim()} onPress={open} />
+      </View>
+      <View style={{ gap: 12 }}>
+        {email ? <>
+          <Txt>Logged in as {email}. Your lists are on every phone where you log in.</Txt>
+          <Button kind="quiet" label="Log out" onPress={() => void logOut()} />
+        </> : email === null && <>
+          <Txt>Getting a new phone? Log in and your lists come with you.</Txt>
+          <Button kind="quiet" label="Log in with Google" onPress={() => { logIn('/').catch((e) => setError(says(e))) }} />
+        </>}
+        <Pressable accessibilityRole="link" onPress={() => router.push('/privacy')} style={{ alignSelf: 'flex-start', paddingVertical: 10 }}><Txt style={{ color: c.action }}>Privacy</Txt></Pressable>
       </View>
     </ScrollView>
   )
