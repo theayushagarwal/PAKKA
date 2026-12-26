@@ -1,4 +1,18 @@
 {
-  "cli": { "appVersionSource": "local" },
-  "build": { "preview": { "distribution": "internal", "android": { "buildType": "apk" } } }
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://zplthzrweykuxaextgeh.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_ECY1oYe-yq0wO9slCZrlLA_jD81hF_d",
+        "EXPO_PUBLIC_SITE": "https://pakka-lists.vercel.app"
+      }
+    }
+  }
 }

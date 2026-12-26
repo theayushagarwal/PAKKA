@@ -15,6 +15,8 @@ const config: ExpoConfig = {
   ios: { supportsTablet: true, bundleIdentifier: 'com.theayushagarwal.pakka' },
   android: {
     package: 'com.theayushagarwal.pakka',
+    // Exports go through the share sheet, so the app never needs to see the phone's files.
+    blockedPermissions: ['android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE'],
     adaptiveIcon: { backgroundColor: '#0A7A4B', foregroundImage: './assets/android-icon-foreground.png', monochromeImage: './assets/android-icon-monochrome.png' },
     // List links open in the app when it is installed, and in the browser when it is not.
     ...(host && { intentFilters: [{ action: 'VIEW', autoVerify: true, data: [{ scheme: 'https', host, pathPrefix: '/l/' }], category: ['BROWSABLE', 'DEFAULT'] }] }),
