@@ -24,5 +24,7 @@ const config: ExpoConfig = {
   web: { favicon: './assets/favicon.png', output: 'single', bundler: 'metro' },
   plugins: ['expo-router', 'expo-status-bar', 'expo-sharing', 'expo-font', 'expo-secure-store', 'expo-web-browser'],
   experiments: { typedRoutes: false },
+  owner: 'theayushcodes',
+  extra: { eas: { projectId: 'c4237be1-a2c2-4589-83a0-287a2dec759b' } },
 }
 export default config
