@@ -6,6 +6,8 @@ Sign-up lists for groups. One person makes a list and shares its link. Everyone 
 
 **Live site:** https://pakka-lists.vercel.app
 
+**Android app:** [download the APK](https://github.com/theayushagarwal/PAKKA/raw/android-app/Pakka-1.0.0.apk) (88 MB)
+
 Built for CSI-VIT Round 2, App Development, Task 1. It is one Expo (React Native) app that runs on Android, iPhone and the web, so a shared link still works for someone who has not installed it.
 
 ## What it does
